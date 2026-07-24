@@ -1,12 +1,13 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.20;
 
-import {UpsilonToken} from "./UpsilonToken.sol";
+import {IERC5805} from "@openzeppelin/contracts/interfaces/IERC5805.sol";
 import {ReentrancyGuard} from "@openzeppelin/contracts/utils/ReentrancyGuard.sol";
 import {Address} from "@openzeppelin/contracts/utils/Address.sol";
 
 /// @title UpsilonDAO
 /// @notice On-chain governance with snapshot voting, quorum, timelock, and executable proposals.
+/// @dev Voting token is UPX. See https://github.com/Nish0483/upsilon-token-UPX--ERC20-Create2
 contract UpsilonDAO is ReentrancyGuard {
     using Address for address;
 
@@ -33,7 +34,7 @@ contract UpsilonDAO is ReentrancyGuard {
         uint256 eta;
     }
 
-    UpsilonToken public immutable token;
+    IERC5805 public immutable token;
 
     uint256 public proposalCount;
     uint256 public immutable votingDelay;
@@ -83,7 +84,7 @@ contract UpsilonDAO is ReentrancyGuard {
     error NotQueued();
 
     constructor(
-        UpsilonToken _token,
+        IERC5805 _token,
         uint256 _votingDelay,
         uint256 _votingPeriod,
         uint256 _timelockDelay,
@@ -91,6 +92,7 @@ contract UpsilonDAO is ReentrancyGuard {
         uint256 _quorumNumerator
     ) {
         require(_quorumNumerator <= QUORUM_DENOMINATOR, "Invalid quorum");
+        require(address(_token) != address(0), "Invalid token");
         token = _token;
         votingDelay = _votingDelay;
         votingPeriod = _votingPeriod;

@@ -8,11 +8,12 @@ import {Ownable} from "@openzeppelin/contracts/access/Ownable.sol";
 import {Nonces} from "@openzeppelin/contracts/utils/Nonces.sol";
 
 /// @title UpsilonToken
-/// @notice ERC20Votes governance token with a fixed max supply. No public minting.
+/// @notice Local ERC20Votes stub for Foundry tests only.
+/// @dev Production upsilon token UPX is deployed multi chain using CREATE2 — https://github.com/Nish0483/upsilon-token-UPX--ERC20-Create2
 contract UpsilonToken is ERC20, ERC20Permit, ERC20Votes, Ownable {
     uint256 public constant MAX_SUPPLY = 1_000_000 ether;
 
-    constructor(address initialOwner) ERC20("Upsilon", "UPS") ERC20Permit("Upsilon") Ownable(initialOwner) {
+    constructor(address initialOwner) ERC20("Upsilon Token", "UPX") ERC20Permit("Upsilon Token") Ownable(initialOwner) {
         _mint(initialOwner, MAX_SUPPLY);
     }
 

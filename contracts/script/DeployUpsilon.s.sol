@@ -2,15 +2,19 @@
 pragma solidity ^0.8.20;
 
 import {Script, console} from "forge-std/Script.sol";
-import {UpsilonToken} from "../src/UpsilonToken.sol";
+import {IERC5805} from "@openzeppelin/contracts/interfaces/IERC5805.sol";
 import {UpsilonDAO} from "../src/UpsilonDAO.sol";
 
+/// @deprecated Prefer DeployDAO.s.sol — UPX is deployed externally via CREATE2.
+/// https://github.com/Nish0483/upsilon-token-UPX--ERC20-Create2
 contract DeployUpsilon is Script {
     uint256 constant PROPOSAL_THRESHOLD = 1_000 ether;
     uint256 constant QUORUM_NUMERATOR = 4;
+    address constant DEFAULT_UPX = 0x57bfdA49355F95799399Deb4ff79aAB8d1971914;
 
     function run() external {
         uint256 deployerPrivateKey = vm.envUint("PRIVATE_KEY");
+        address tokenAddr = vm.envOr("TOKEN_ADDRESS", DEFAULT_UPX);
         address deployer = vm.addr(deployerPrivateKey);
 
         uint256 votingDelay;
@@ -33,9 +37,8 @@ contract DeployUpsilon is Script {
 
         vm.startBroadcast(deployerPrivateKey);
 
-        UpsilonToken token = new UpsilonToken(deployer);
         UpsilonDAO upsilonDAO = new UpsilonDAO(
-            token,
+            IERC5805(tokenAddr),
             votingDelay,
             votingPeriod,
             timelockDelay,
@@ -46,11 +49,8 @@ contract DeployUpsilon is Script {
         vm.stopBroadcast();
 
         console.log("Chain ID:", block.chainid);
-        console.log("UpsilonToken:", address(token));
+        console.log("UPX (external):", tokenAddr);
         console.log("UpsilonDAO:", address(upsilonDAO));
         console.log("Deployer:", deployer);
-        console.log("Voting delay (blocks):", votingDelay);
-        console.log("Voting period (blocks):", votingPeriod);
-        console.log("Timelock delay (blocks):", timelockDelay);
     }
 }
