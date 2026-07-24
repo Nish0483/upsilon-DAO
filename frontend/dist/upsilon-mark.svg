@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="Upsilon">
+  <defs>
+    <linearGradient id="upsilonGrad" x1="20" y1="20" x2="100" y2="100" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FACC15"/>
+      <stop offset="0.5" stop-color="#38BDF8"/>
+      <stop offset="1" stop-color="#2563EB"/>
+    </linearGradient>
+  </defs>
+  <!-- Two paths converge into one  upsilon: fork becoming direction -->
+  <g fill="none" stroke="url(#upsilonGrad)" stroke-width="11" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M28 28 L60 62 L60 96"/>
+    <path d="M92 28 L60 62"/>
+  </g>
+  <circle cx="60" cy="62" r="6" fill="url(#upsilonGrad)"/>
+</svg>

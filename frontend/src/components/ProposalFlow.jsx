@@ -14,14 +14,14 @@ function BlockCountdown({ currentBlock, targetBlock, readyLabel = "Ready now" })
 
   return (
     <p className="font-mono text-[11px]">
-      <span className="text-slate-500">{formatBlockNumber(currentBlock)}</span>
-      <span className="mx-1.5 text-slate-600">→</span>
-      <span className="text-slate-400">{formatBlockNumber(targetBlock)}</span>
-      <span className="mx-2 text-slate-600">·</span>
+      <span className="text-zinc-500">{formatBlockNumber(currentBlock)}</span>
+      <span className="mx-1.5 text-zinc-600">→</span>
+      <span className="text-zinc-400">{formatBlockNumber(targetBlock)}</span>
+      <span className="mx-2 text-zinc-600">·</span>
       {ready ? (
         <span className="font-sans text-emerald-400">{readyLabel}</span>
       ) : (
-        <span className="font-sans text-amber-300">
+        <span className="font-sans text-accent">
           {remaining} block{remaining === 1 ? "" : "s"} left
         </span>
       )}
@@ -45,11 +45,11 @@ export function ProposalTimingMetrics({
 
   if (compact) {
     return (
-      <span className="shrink-0 font-mono text-[10px] text-slate-500">
+      <span className="shrink-0 font-mono text-[10px] text-zinc-500">
         {formatBlockNumber(voteStart)}→{formatBlockNumber(voteEnd)}
         {showEta && eta > 0n && (
           <>
-            <span className="mx-1 text-slate-600">·</span>
+            <span className="mx-1 text-zinc-600">·</span>
             η{formatBlockNumber(eta)}
           </>
         )}
@@ -73,12 +73,12 @@ export function ProposalTimingMetrics({
 
 function TimingCell({ label, value, mono, accent }) {
   return (
-    <div className="rounded-lg bg-white/5 px-3 py-2">
-      <p className="text-[10px] uppercase tracking-wider text-slate-500">{label}</p>
+    <div className="rounded-lg bg-surface-overlay px-3 py-2">
+      <p className="text-[10px] uppercase tracking-wider text-zinc-500">{label}</p>
       <p
         className={cn(
           "mt-0.5 text-sm font-semibold",
-          accent ? "text-amber-300" : "text-slate-200",
+          accent ? "text-accent" : "text-zinc-200",
           mono && "font-mono text-xs font-medium",
         )}
       >
@@ -103,8 +103,8 @@ export default function ProposalFlow({
   if (isTerminal) {
     const isCanceled = statusNum === PROPOSAL_STATUS.CANCELED;
     return (
-      <div className="mb-4 rounded-xl border border-white/5 bg-black/20 p-4">
-        <p className="mb-2 text-[10px] font-medium uppercase tracking-wider text-slate-500">
+      <div className="mb-4 rounded-xl border border-surface-border bg-black/20 p-4">
+        <p className="mb-2 text-[10px] font-medium uppercase tracking-wider text-zinc-500">
           On-chain timing
         </p>
         <ProposalTimingMetrics
@@ -118,7 +118,7 @@ export default function ProposalFlow({
           className={cn(
             "flex items-center gap-2 rounded-lg border px-3 py-2 text-sm",
             isCanceled
-              ? "border-slate-500/20 bg-slate-500/10 text-slate-300"
+              ? "border-slate-500/20 bg-slate-500/10 text-zinc-300"
               : "border-rose-500/20 bg-rose-500/10 text-rose-300",
           )}
         >
@@ -130,8 +130,8 @@ export default function ProposalFlow({
   }
 
   return (
-    <div className="mb-4 rounded-xl border border-white/5 bg-black/20 p-4">
-      <p className="mb-2 text-[10px] font-medium uppercase tracking-wider text-slate-500">
+    <div className="mb-4 rounded-xl border border-surface-border bg-black/20 p-4">
+      <p className="mb-2 text-[10px] font-medium uppercase tracking-wider text-zinc-500">
         On-chain timing
       </p>
       <ProposalTimingMetrics
@@ -142,7 +142,7 @@ export default function ProposalFlow({
         eta={eta}
       />
 
-      <p className="mb-3 text-[10px] font-medium uppercase tracking-wider text-slate-500">
+      <p className="mb-3 text-[10px] font-medium uppercase tracking-wider text-zinc-500">
         Proposal lifecycle
       </p>
       <div className="flex items-center gap-1">
@@ -158,8 +158,8 @@ export default function ProposalFlow({
                   className={cn(
                     "flex h-7 w-7 items-center justify-center rounded-full border text-[10px] font-bold transition-colors",
                     done && "border-emerald-500/40 bg-emerald-500/20 text-emerald-300",
-                    active && "border-amber-400/50 bg-amber-500/20 text-amber-300 ring-2 ring-amber-500/20",
-                    upcoming && "border-white/10 bg-white/5 text-slate-600",
+                    active && "border-accent/50 bg-accent/20 text-accent ring-2 ring-accent/20",
+                    upcoming && "border-surface-border bg-surface-overlay text-zinc-600",
                   )}
                 >
                   {done ? "✓" : i + 1}
@@ -167,7 +167,7 @@ export default function ProposalFlow({
                 <span
                   className={cn(
                     "text-center text-[9px] font-medium leading-tight",
-                    active ? "text-amber-300" : done ? "text-slate-400" : "text-slate-600",
+                    active ? "text-accent" : done ? "text-zinc-400" : "text-zinc-600",
                   )}
                 >
                   {step.label}
@@ -186,7 +186,7 @@ export default function ProposalFlow({
         })}
       </div>
 
-      <div className="mt-3 border-t border-white/5 pt-3">
+      <div className="mt-3 border-t border-surface-border pt-3">
         {statusNum === PROPOSAL_STATUS.PENDING && voteStart > 0n && (
           <BlockCountdown
             currentBlock={currentBlock}
@@ -212,7 +212,7 @@ export default function ProposalFlow({
           <p className="text-[11px] text-emerald-400/80">Passed — queue to start timelock</p>
         )}
         {statusNum === PROPOSAL_STATUS.EXECUTED && eta > 0n && (
-          <p className="font-mono text-[11px] text-slate-400">
+          <p className="font-mono text-[11px] text-zinc-400">
             Executed at block {formatBlockNumber(eta)}
           </p>
         )}

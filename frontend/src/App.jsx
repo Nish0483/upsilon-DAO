@@ -6,6 +6,7 @@ import UpsilonDAOABI from "./abis/UpsilonDAO.json";
 import { TARGET_CHAIN_ID, UPSILON_DAO_ADDRESS } from "./config/contracts";
 import { useDaoParams } from "./context/DaoParamsContext";
 import Header from "./components/Header";
+import UpsilonLogo from "./components/UpsilonLogo";
 import { formatBlocks, formatVotes } from "./lib/utils";
 import GovernancePanel from "./components/GovernancePanel";
 import CreateProposal from "./components/CreateProposal";
@@ -61,11 +62,10 @@ export default function App() {
   };
 
   return (
-    <div className="relative min-h-screen overflow-hidden">
+    <div className="bg-grid relative min-h-screen overflow-hidden">
       <div className="pointer-events-none absolute inset-0">
-        <div className="absolute -left-32 top-0 h-96 w-96 rounded-full bg-amber-600/10 blur-[120px]" />
-        <div className="absolute right-0 top-1/3 h-80 w-80 rounded-full bg-indigo-600/10 blur-[100px]" />
-        <div className="absolute bottom-0 left-1/3 h-64 w-64 rounded-full bg-amber-500/5 blur-[90px]" />
+        <div className="absolute -left-32 top-0 h-96 w-96 rounded-full bg-accent/10 blur-[120px]" />
+        <div className="absolute right-0 top-1/3 h-80 w-80 rounded-full bg-accent/5 blur-[100px]" />
       </div>
 
       <div className="relative mx-auto flex min-h-screen max-w-7xl flex-col px-4 py-8 sm:px-6 lg:px-8">
@@ -96,8 +96,8 @@ export default function App() {
             icon={Percent}
             label="Quorum"
             value={
-              dao.loaded && dao.quorumNumerator != null && dao.quorumDenominator != null
-                ? `${dao.quorumNumerator} / ${dao.quorumDenominator} (${dao.quorumPercent}%)`
+              dao.loaded && dao.quorumPercent != null
+                ? `${dao.quorumPercent}%`
                 : "…"
             }
           />
@@ -112,13 +112,8 @@ export default function App() {
 
           <main className="lg:col-span-8">
             <div className="mb-5 flex items-center justify-between">
-              <div>
-                <h2 className="text-xl font-bold text-white">UpsilonDAO Proposals</h2>
-                <p className="mt-0.5 text-xs text-slate-500">On-chain governance activity</p>
-              </div>
-              <span className="rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs text-slate-400">
-                {count} total
-              </span>
+              <h2 className="text-xl font-bold text-white">Proposals</h2>
+              <span className="text-xs text-zinc-600">{count}</span>
             </div>
 
             <div className="flex flex-col gap-3">
@@ -134,21 +129,17 @@ export default function App() {
 
               {count === 0 && (
                 <div className="panel flex flex-col items-center py-20 text-center">
-                  <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl border border-amber-500/20 bg-amber-500/10">
-                    <span className="text-3xl font-bold text-amber-400">Υ</span>
+                  <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-accent/10">
+                    <UpsilonLogo className="h-10 w-10" />
                   </div>
-                  <p className="text-lg font-medium text-slate-300">No proposals yet</p>
-                  <p className="mt-2 max-w-sm text-sm text-slate-500">
-                    Delegate your {token.symbol ?? "governance"} tokens to activate voting power, then
-                    submit a proposal through UpsilonDAO.
-                  </p>
+                  <p className="text-lg font-medium text-zinc-400">No proposals yet</p>
                 </div>
               )}
             </div>
           </main>
         </div>
 
-        {/* <footer className="mt-12 border-t border-white/5 pt-6 text-center text-xs text-slate-600">
+        {/* <footer className="mt-12 border-t border-surface-border pt-6 text-center text-xs text-zinc-600">
           UpsilonDAO · Powered by {token.name ?? "governance"} ({token.symbol ?? "—"})
         </footer> */}
       </div>
@@ -160,12 +151,24 @@ export default function App() {
 
 function Metric({ icon: Icon, label, value, accent }) {
   return (
-    <div className="rounded-2xl border border-white/5 bg-white/[0.03] px-4 py-3 backdrop-blur-sm">
+    <div
+      className={`rounded-2xl border px-4 py-3 backdrop-blur-sm ${
+        accent
+          ? "border-accent/30 bg-accent/10"
+          : "border-surface-border bg-surface/80"
+      }`}
+    >
       <div className="mb-1 flex items-center gap-1.5">
-        <Icon size={12} className={accent ? "text-amber-400" : "text-slate-500"} />
-        <p className="text-[10px] font-medium uppercase tracking-wider text-slate-500">{label}</p>
+        <Icon size={12} className={accent ? "text-accent" : "text-zinc-600"} />
+        <p
+          className={`text-[10px] font-medium uppercase tracking-wider ${
+            accent ? "text-accent/70" : "text-zinc-600"
+          }`}
+        >
+          {label}
+        </p>
       </div>
-      <p className={`text-lg font-bold ${accent ? "text-amber-400" : "text-white"}`}>{value}</p>
+      <p className={`text-lg font-bold ${accent ? "text-accent" : "text-white"}`}>{value}</p>
     </div>
   );
 }

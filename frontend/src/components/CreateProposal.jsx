@@ -1,25 +1,29 @@
 import { useState } from "react";
 import { Check, Copy, FileText, Loader2 } from "lucide-react";
-import { useAccount, useBalance, useReadContract, useWriteContract } from "wagmi";
+import { useAccount, useBalance, useReadContract } from "wagmi";
 import { isAddress, parseEther } from "viem";
 import UpsilonDAOABI from "../abis/UpsilonDAO.json";
 import UpsilonTokenABI from "../abis/UpsilonToken.json";
-import { TARGET_CHAIN_ID, TOKEN_ADDRESS, UPSILON_DAO_ADDRESS } from "../config/contracts";
+import { TARGET_CHAIN_ID, TOKEN_ADDRESS, UPSILON_DAO_ADDRESS, isTargetChain } from "../config/contracts";
 import { useDaoParams } from "../context/DaoParamsContext";
 import { useModal } from "../context/ModalContext";
+import { useWalletChainId } from "../hooks/useWalletChainId";
+import { useWriteBusy } from "../hooks/useWriteBusy";
 import { checkCreateProposalEligibility } from "../lib/governance";
-import { formatEth } from "../lib/utils";
+import { formatEth, formatVotes } from "../lib/utils";
 
 const PROPOSAL_TYPES = [
-  { id: "signaling", label: "Signaling", desc: "Off-chain intent, no execution" },
-  { id: "transfer", label: "ETH Transfer", desc: "Send ETH from UpsilonDAO treasury" },
+  { id: "signaling", label: "Signaling" },
+  { id: "transfer", label: "ETH Transfer" },
 ];
 
 export default function CreateProposal({ onTx, disabled }) {
   const { address, isConnected } = useAccount();
+  const chainId = useWalletChainId();
+  const wrongChain = isConnected && chainId != null && !isTargetChain(chainId);
   const { showAlert } = useModal();
   const { dao, token } = useDaoParams();
-  const { writeContract, isPending } = useWriteContract();
+  const { writeContract, busy } = useWriteBusy();
   const [description, setDescription] = useState("");
   const [type, setType] = useState("signaling");
   const [recipient, setRecipient] = useState("");
@@ -92,6 +96,7 @@ export default function CreateProposal({ onTx, disabled }) {
   };
 
   const handleSubmit = () => {
+    if (busy) return;
     if (!description.trim()) {
       showAlert({
         type: "warning",
@@ -150,6 +155,15 @@ export default function CreateProposal({ onTx, disabled }) {
   };
 
   const handleClick = () => {
+    if (busy) return;
+    if (wrongChain) {
+      showAlert({
+        type: "warning",
+        title: "Wrong chain",
+        message: "Switch your wallet to Sepolia to submit a proposal.",
+      });
+      return;
+    }
     if (!eligibility.allowed) {
       showAlert({
         type: eligibility.type,
@@ -175,23 +189,18 @@ export default function CreateProposal({ onTx, disabled }) {
   return (
     <div className="panel !p-5">
       <div className="panel-header !mb-4">
-        <FileText className="h-4 w-4 text-amber-400" />
-        <div>
-          <h2 className="!text-base">New Proposal</h2>
-          <p className="text-[11px] text-slate-500">Submit to UpsilonDAO</p>
-        </div>
+        <FileText className="h-4 w-4 text-zinc-500" />
+        <h2 className="!text-base">New Proposal</h2>
       </div>
 
-      {!isConnected && (
-        <div className="mb-3 rounded-xl border border-amber-400/20 bg-amber-400/5 px-3 py-2 text-xs text-amber-200">
-          Connect your wallet to create a proposal.
-        </div>
+      {wrongChain && (
+        <p className="mb-3 text-xs text-rose-400/80">Switch to Sepolia to submit</p>
       )}
 
-      {isConnected && !eligibility.allowed && (
-        <div className="mb-3 rounded-xl border border-amber-400/20 bg-amber-400/5 px-3 py-2 text-xs text-amber-200">
-          {eligibility.message}
-        </div>
+      {isConnected && !wrongChain && !eligibility.allowed && (
+        <p className="mb-3 text-xs text-zinc-600">
+          Need {formatVotes(threshold)} votes · you have {formatVotes(votes ?? 0n)}
+        </p>
       )}
 
       <div className="space-y-3.5">
@@ -201,14 +210,14 @@ export default function CreateProposal({ onTx, disabled }) {
               key={t.id}
               type="button"
               onClick={() => setType(t.id)}
-              className={`flex-1 rounded-xl border px-3 py-2 text-left transition-all ${
+              disabled={busy}
+              className={`flex-1 rounded-xl border px-3 py-2.5 text-center text-sm font-medium transition-all disabled:pointer-events-none disabled:opacity-50 ${
                 type === t.id
-                  ? "border-amber-400/40 bg-amber-500/10"
-                  : "border-white/5 bg-white/5 hover:bg-white/10"
+                  ? "border-accent/40 bg-accent/10 text-white"
+                  : "border-surface-border bg-surface-overlay text-zinc-400 hover:bg-white/10 hover:text-zinc-200"
               }`}
             >
-              <p className="text-sm font-medium text-white">{t.label}</p>
-              <p className="text-[11px] text-slate-500">{t.desc}</p>
+              {t.label}
             </button>
           ))}
         </div>
@@ -216,21 +225,21 @@ export default function CreateProposal({ onTx, disabled }) {
         <textarea
           value={description}
           onChange={(e) => setDescription(e.target.value)}
-          placeholder="Describe your UpsilonDAO proposal — goals, rationale, and expected outcome..."
+          placeholder="Proposal description…"
           className="input min-h-[99px] !py-2.5 resize-none"
-          disabled={!isConnected}
+          disabled={!isConnected || busy}
         />
 
         {type === "transfer" && (
-          <div className="space-y-2.5 rounded-xl border border-white/5 bg-black/20 p-3.5">
-            <div className="flex items-center justify-between rounded-lg bg-white/5 px-3 py-2 text-xs">
+          <div className="space-y-2.5 rounded-xl border border-surface-border bg-black/20 p-3.5">
+            <div className="flex items-center justify-between rounded-lg bg-surface-overlay px-3 py-2 text-xs">
               <div className="flex items-center gap-1.5">
-                <span className="text-slate-500">UpsilonDAO treasury</span>
+                <span className="text-zinc-500">UpsilonDAO treasury</span>
                 <button
                   type="button"
                   onClick={copyDaoAddress}
                   title="Copy DAO address"
-                  className="rounded-md p-1 text-slate-500 transition-colors hover:bg-white/10 hover:text-amber-300"
+                  className="rounded-md p-1 text-zinc-500 transition-colors hover:bg-white/10 hover:text-accent"
                 >
                   {addressCopied ? (
                     <Check className="h-3.5 w-3.5 text-emerald-400" />
@@ -244,41 +253,36 @@ export default function CreateProposal({ onTx, disabled }) {
               </span>
             </div>
             {treasuryShort && (
-              <p className="rounded-lg border border-amber-400/20 bg-amber-400/5 px-3 py-2 text-xs text-amber-200">
-                Treasury below transfer amount — fund before execute.
-              </p>
+              <p className="text-xs text-zinc-600">Treasury short — fund before execute.</p>
             )}
             <input
               value={recipient}
               onChange={(e) => setRecipient(e.target.value)}
-              placeholder="Recipient address (0x...)"
+              placeholder="Recipient (0x…)"
               className="input font-mono text-sm"
-              disabled={!isConnected}
+              disabled={!isConnected || busy}
             />
             <input
               value={amount}
               onChange={(e) => setAmount(e.target.value)}
-              placeholder="Amount in ETH"
+              placeholder="ETH amount"
               type="number"
               min="0"
               step="0.001"
               className="input"
-              disabled={!isConnected}
+              disabled={!isConnected || busy}
             />
-            <p className="text-[11px] text-slate-500">
-              Fund treasury before execution.
-            </p>
           </div>
         )}
 
         <button
           type="button"
           onClick={handleClick}
-          disabled={isPending || disabled}
-          className="btn-primary flex w-full items-center justify-center gap-2 !py-2 disabled:opacity-40"
+          disabled={busy || disabled || wrongChain || !isConnected}
+          className="btn-primary flex w-full items-center justify-center gap-2 !py-2 disabled:pointer-events-none disabled:opacity-40"
         >
-          {isPending && <Loader2 className="h-4 w-4 animate-spin" />}
-          {isPending ? "Submitting..." : "Submit to UpsilonDAO"}
+          {busy && <Loader2 className="h-4 w-4 animate-spin" />}
+          {busy ? "Processing…" : wrongChain ? "Wrong chain" : "Submit"}
         </button>
       </div>
     </div>

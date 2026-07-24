@@ -1,10 +1,15 @@
 @import "tailwindcss";
 
 @theme {
-  --color-primary: #f59e0b;
-  --color-secondary: #6366f1;
-  --color-background: #060a12;
-  --color-surface: #0c1222;
+  --color-accent: #22d3ee;
+  --color-accent-muted: #0891b2;
+  --color-accent-dim: #164e63;
+  --color-primary: #22d3ee;
+  --color-secondary: #0891b2;
+  --color-background: #0a0a0b;
+  --color-surface: #111113;
+  --color-surface-overlay: #18181b;
+  --color-surface-border: #27272a;
   --font-sans: "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
   --font-display: "Plus Jakarta Sans", system-ui, sans-serif;
 }
@@ -14,16 +19,19 @@
 }
 
 body {
-  @apply min-h-screen bg-background text-slate-100 antialiased;
+  @apply min-h-screen bg-background text-zinc-100 antialiased;
   font-family: var(--font-sans);
+}
+
+.bg-grid {
   background-image:
-    radial-gradient(ellipse 70% 45% at 50% -15%, rgba(245, 158, 11, 0.08), transparent),
-    radial-gradient(ellipse 50% 40% at 100% 50%, rgba(99, 102, 241, 0.06), transparent),
-    linear-gradient(to bottom, #060a12, #0a0f1a);
+    linear-gradient(rgba(39, 39, 42, 0.35) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(39, 39, 42, 0.35) 1px, transparent 1px);
+  background-size: 64px 64px;
 }
 
 .panel {
-  @apply rounded-2xl border border-white/[0.07] bg-white/[0.025] p-6 backdrop-blur-xl;
+  @apply rounded-2xl border border-surface-border bg-surface/80 p-6 backdrop-blur-xl;
 }
 
 .panel-header {
@@ -35,23 +43,23 @@ body {
 }
 
 .input {
-  @apply w-full rounded-xl border border-white/10 bg-black/30 px-4 py-3 text-sm text-white placeholder:text-slate-600 focus:border-amber-400/40 focus:outline-none focus:ring-2 focus:ring-amber-500/15 transition-all;
+  @apply w-full rounded-xl border border-surface-border bg-surface-overlay px-4 py-3 text-sm text-white placeholder:text-zinc-600 focus:border-accent/50 focus:outline-none focus:ring-1 focus:ring-accent/30 transition-all;
 }
 
 .btn-primary {
-  @apply rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 px-6 py-2.5 font-semibold text-slate-950 shadow-lg shadow-amber-500/20 transition-all hover:brightness-110 active:scale-[0.98];
+  @apply rounded-xl bg-accent px-6 py-2.5 font-semibold text-background shadow-none transition-colors hover:bg-accent/90 active:scale-[0.98];
 }
 
 .btn-ghost {
-  @apply rounded-xl border border-white/10 bg-white/5 px-5 py-2.5 text-sm font-medium text-slate-200 transition-colors hover:bg-white/10;
+  @apply rounded-xl border border-surface-border bg-surface-overlay/60 px-5 py-2.5 text-sm font-medium text-zinc-300 transition-colors hover:bg-surface-overlay hover:text-white;
 }
 
 .btn-accent {
-  @apply rounded-xl bg-amber-500/15 px-4 py-2.5 font-medium text-amber-200 border border-amber-400/25 hover:bg-amber-500/25 transition-colors;
+  @apply rounded-xl bg-accent/10 px-4 py-2.5 font-medium text-accent border border-accent/25 hover:bg-accent/20 transition-colors;
 }
 
 .brand-gradient {
-  @apply bg-gradient-to-r from-amber-300 via-amber-400 to-amber-500 bg-clip-text text-transparent;
+  @apply text-white;
 }
 
 @keyframes fade-in {

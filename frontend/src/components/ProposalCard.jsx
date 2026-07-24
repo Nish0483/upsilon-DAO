@@ -4,14 +4,14 @@ import {
   useBalance,
   useBlockNumber,
   useReadContract,
-  useWriteContract,
 } from "wagmi";
-import { ArrowRight, Ban, Check, ChevronDown, Play, Timer } from "lucide-react";
+import { ArrowRight, Ban, Check, ChevronDown, Loader2, Play, Timer } from "lucide-react";
 import UpsilonDAOABI from "../abis/UpsilonDAO.json";
 import UpsilonTokenABI from "../abis/UpsilonToken.json";
 import { TARGET_CHAIN_ID, TOKEN_ADDRESS, UPSILON_DAO_ADDRESS } from "../config/contracts";
 import { useDaoParams } from "../context/DaoParamsContext";
 import { useModal } from "../context/ModalContext";
+import { useWriteBusy } from "../hooks/useWriteBusy";
 import {
   PROPOSAL_STATUS,
   checkCancelEligibility,
@@ -29,7 +29,6 @@ export default function ProposalCard({ id, expanded, onToggle, onTx }) {
   const { address, isConnected } = useAccount();
   const { showAlert } = useModal();
   const { data: blockNumber } = useBlockNumber({ chainId: TARGET_CHAIN_ID, watch: true });
-  const { writeContract, isPending } = useWriteContract();
 
   const { data: proposal, refetch } = useReadContract({
     address: UPSILON_DAO_ADDRESS,
@@ -133,7 +132,7 @@ export default function ProposalCard({ id, expanded, onToggle, onTx }) {
       className={cn(
         "rounded-xl border transition-all duration-200",
         expanded
-          ? "border-amber-500/25 bg-[#0c1222] p-6 shadow-lg shadow-black/30"
+          ? "border-accent/25 bg-[#0c1222] p-6 shadow-lg shadow-black/30"
           : "border-white/[0.08] bg-[#0a0f1a]/60 hover:border-white/15",
       )}
     >
@@ -145,7 +144,7 @@ export default function ProposalCard({ id, expanded, onToggle, onTx }) {
           expanded ? "mb-0" : "px-4 py-3.5",
         )}
       >
-        <span className="shrink-0 font-mono text-[11px] text-slate-500">#{id}</span>
+        <span className="shrink-0 font-mono text-[11px] text-zinc-500">#{id}</span>
         <StatusBadge status={status} compact={!expanded} />
         {!expanded && (
           <ProposalTimingMetrics
@@ -160,14 +159,14 @@ export default function ProposalCard({ id, expanded, onToggle, onTx }) {
         {isEthTransfer && (
           <EthTransferMark amount={requiredEth} compact />
         )}
-        <span className="min-w-0 flex-1 truncate text-sm text-slate-200">
+        <span className="min-w-0 flex-1 truncate text-sm text-zinc-200">
           {description}
         </span>
         <ChevronDown
           size={16}
           className={cn(
-            "shrink-0 text-slate-600 transition-transform duration-200",
-            expanded && "rotate-180 text-amber-400/80",
+            "shrink-0 text-zinc-600 transition-transform duration-200",
+            expanded && "rotate-180 text-accent/80",
           )}
         />
       </button>
@@ -198,7 +197,6 @@ export default function ProposalCard({ id, expanded, onToggle, onTx }) {
           snapshotVotes={snapshotVotes}
           balance={balance}
           currentVotes={currentVotes}
-          isPending={isPending}
           onTx={onTx}
           refetch={refetch}
         />
@@ -232,13 +230,12 @@ function ExpandedDetails({
   snapshotVotes,
   balance,
   currentVotes,
-  isPending,
   onTx,
   refetch,
 }) {
   const { showAlert } = useModal();
   const { token } = useDaoParams();
-  const { writeContract } = useWriteContract();
+  const { writeContract, busy } = useWriteBusy();
   const tokenSymbol = token.symbol ?? "tokens";
 
   const total = forVotes + againstVotes;
@@ -262,7 +259,8 @@ function ExpandedDetails({
     onAllowed();
   };
 
-  const tx = (fn, args = [BigInt(id)]) =>
+  const tx = (fn, args = [BigInt(id)]) => {
+    if (busy) return;
     writeContract(
       { address: UPSILON_DAO_ADDRESS, abi: UpsilonDAOABI.abi, functionName: fn, args },
       {
@@ -279,6 +277,7 @@ function ExpandedDetails({
         },
       },
     );
+  };
 
   const handleVote = (support) =>
     guard(() => checkVoteEligibility(voteCtx), () => tx("castVote", [BigInt(id), support]));
@@ -296,12 +295,12 @@ function ExpandedDetails({
   const executeBlocksLeft = blocksUntil(currentBlock, eta);
 
   return (
-    <div className="mt-4 border-t border-white/5 pt-4" onClick={(e) => e.stopPropagation()}>
+    <div className="mt-4 border-t border-surface-border pt-4" onClick={(e) => e.stopPropagation()}>
       <div className="mb-1 flex flex-wrap items-center gap-2">
         <p className="text-base font-semibold leading-snug text-white">{description}</p>
         {isEthTransfer && <EthTransferMark amount={requiredEth} />}
       </div>
-      <p className="mb-4 text-xs text-slate-500">Proposed by {shortenAddress(proposer)}</p>
+      <p className="mb-4 text-xs text-zinc-500">Proposed by {shortenAddress(proposer)}</p>
 
       <ProposalFlow
         statusNum={statusNum}
@@ -313,17 +312,17 @@ function ExpandedDetails({
       />
 
       <div className="mb-4">
-        <div className="mb-2 flex justify-between text-xs text-slate-400">
+        <div className="mb-2 flex justify-between text-xs text-zinc-400">
           <span>For {forPct.toFixed(1)}%</span>
           <span>Against {againstPct.toFixed(1)}%</span>
         </div>
         {total > 0n ? (
-          <div className="flex h-2 overflow-hidden rounded-full bg-white/5">
+          <div className="flex h-2 overflow-hidden rounded-full bg-surface-overlay">
             <div className="bg-emerald-500/80 transition-all" style={{ width: `${forPct}%` }} />
             <div className="bg-rose-500/80 transition-all" style={{ width: `${againstPct}%` }} />
           </div>
         ) : (
-          <div className="h-2 rounded-full bg-amber-500/50" title="No votes yet" />
+          <div className="h-2 rounded-full bg-accent/50" title="No votes yet" />
         )}
         <div className="mt-3 grid grid-cols-2 gap-3">
           <VoteBox label="For" value={forVotes} variant="for" />
@@ -338,10 +337,10 @@ function ExpandedDetails({
               Treasury {formatEth(treasuryBalance)} / {formatEth(requiredEth)} ETH
             </p>
           )}
-          <div className="rounded-xl border border-white/5 bg-black/20 p-3 text-xs text-slate-400">
+          <div className="rounded-xl border border-surface-border bg-black/20 p-3 text-xs text-zinc-400">
             <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-              <p className="font-medium text-slate-300">On-chain actions</p>
-              <p className="text-slate-500">
+              <p className="font-medium text-zinc-300">On-chain actions</p>
+              <p className="text-zinc-500">
                 Treasury: <span className={treasuryCheck.allowed ? "text-emerald-400" : "text-rose-400"}>
                   {formatEth(treasuryBalance)} ETH
                 </span>
@@ -361,7 +360,8 @@ function ExpandedDetails({
           <>
             <ActionBtn
               onClick={() => handleVote(true)}
-              disabled={isPending}
+              disabled={busy}
+              processing={busy}
               variant="for"
               hint={!voteCheck.allowed ? voteCheck.title : undefined}
             >
@@ -369,7 +369,8 @@ function ExpandedDetails({
             </ActionBtn>
             <ActionBtn
               onClick={() => handleVote(false)}
-              disabled={isPending}
+              disabled={busy}
+              processing={busy}
               variant="against"
               hint={!voteCheck.allowed ? voteCheck.title : undefined}
             >
@@ -391,7 +392,8 @@ function ExpandedDetails({
                 () => tx("cancel"),
               )
             }
-            disabled={isPending}
+            disabled={busy}
+            processing={busy}
             variant="ghost"
             icon={Ban}
           >
@@ -403,7 +405,8 @@ function ExpandedDetails({
             onClick={() =>
               guard(() => checkQueueEligibility({ statusNum }), () => tx("queue"))
             }
-            disabled={isPending}
+            disabled={busy}
+            processing={busy}
             variant="queue"
             icon={Timer}
           >
@@ -418,7 +421,8 @@ function ExpandedDetails({
                 () => tx("execute"),
               )
             }
-            disabled={isPending}
+            disabled={busy}
+            processing={busy}
             variant="execute"
             icon={Play}
             dimmed={!canExecuteNow}
@@ -455,8 +459,8 @@ function ActionSection({ statusNum, hasVoted, isProposer, children }) {
   if (!hasActions) return null;
 
   return (
-    <div className="border-t border-white/5 pt-4">
-      <p className="mb-2 text-[10px] font-medium uppercase tracking-wider text-slate-500">
+    <div className="border-t border-surface-border pt-4">
+      <p className="mb-2 text-[10px] font-medium uppercase tracking-wider text-zinc-500">
         Your actions
       </p>
       <div className="flex flex-wrap gap-2">{children}</div>
@@ -489,27 +493,36 @@ function EthTransferMark({ amount, compact = false }) {
   );
 }
 
-function ActionBtn({ children, onClick, disabled, variant, icon: Icon, hint, dimmed }) {
+function ActionBtn({ children, onClick, disabled, processing, variant, icon: Icon, hint, dimmed }) {
   const styles = {
     for: "bg-emerald-500/15 text-emerald-300 hover:bg-emerald-500/25 border-emerald-500/20",
     against: "bg-rose-500/15 text-rose-300 hover:bg-rose-500/25 border-rose-500/20",
-    queue: "bg-amber-500/15 text-amber-300 hover:bg-amber-500/25 border-amber-500/20",
-    execute: "bg-amber-500/20 text-amber-200 hover:bg-amber-500/30 border-amber-400/25",
-    ghost: "bg-white/5 text-slate-300 hover:bg-white/10 border-white/10",
+    queue: "bg-accent/15 text-accent hover:bg-accent/25 border-accent/20",
+    execute: "bg-accent/20 text-zinc-200 hover:bg-accent/30 border-accent/25",
+    ghost: "bg-surface-overlay text-zinc-300 hover:bg-white/10 border-surface-border",
   };
   return (
     <div className="flex flex-col gap-1">
       <button
         type="button"
         onClick={onClick}
-        disabled={disabled}
-        className={`flex items-center gap-1.5 rounded-xl border px-4 py-2 text-sm font-medium transition-colors disabled:opacity-50 ${styles[variant]} ${dimmed ? "opacity-70" : ""}`}
+        disabled={disabled || processing}
+        className={`flex items-center gap-1.5 rounded-xl border px-4 py-2 text-sm font-medium transition-colors disabled:pointer-events-none disabled:opacity-50 ${styles[variant]} ${dimmed && !processing ? "opacity-70" : ""}`}
       >
-        {Icon && <Icon size={14} />}
-        {children}
-        {!Icon && <ArrowRight size={14} />}
+        {processing ? (
+          <>
+            <Loader2 size={14} className="animate-spin" />
+            Processing…
+          </>
+        ) : (
+          <>
+            {Icon && <Icon size={14} />}
+            {children}
+            {!Icon && <ArrowRight size={14} />}
+          </>
+        )}
       </button>
-      {hint && <span className="px-1 text-[10px] text-slate-500">{hint}</span>}
+      {hint && !processing && <span className="px-1 text-[10px] text-zinc-500">{hint}</span>}
     </div>
   );
 }
