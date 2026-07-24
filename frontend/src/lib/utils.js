@@ -8,7 +8,7 @@ export function cn(...inputs) {
 
 export function shortenAddress(address, chars = 4) {
   if (!address) return "";
-  return `${address.slice(0, 6)}...${address.slice(-chars)}`;
+  return `${address.slice(0, 2 + chars)}...${address.slice(-chars)}`;
 }
 
 export function formatVotes(value) {

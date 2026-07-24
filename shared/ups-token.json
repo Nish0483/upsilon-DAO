@@ -1,0 +1,13 @@
+{
+  "name": "Upsilon Token",
+  "symbol": "UPX",
+  "decimals": 18,
+  "chainId": 11155111,
+  "chainName": "Sepolia",
+  "address": "0x57bfdA49355F95799399Deb4ff79aAB8d1971914",
+  "daoAddress": "0xDDd007A983B6e9ce308ECf4befBcA8273Fa680dF",
+  "faucetUrl": "https://faucet.upsilon.net.in",
+  "explorerUrl": "https://sepolia.etherscan.io/token/0x57bfdA49355F95799399Deb4ff79aAB8d1971914",
+  "repo": "https://github.com/Nish0483/upsilon-token-UPX--ERC20-Create2",
+  "maxSupply": "1000000000000000000000000000"
+}

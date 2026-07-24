@@ -1,6 +1,6 @@
 import { useReadContracts } from "wagmi";
 import UpsilonTokenABI from "../abis/UpsilonToken.json";
-import { TARGET_CHAIN_ID, TOKEN_ADDRESS } from "../config/contracts";
+import { TARGET_CHAIN_ID, TOKEN_ADDRESS, UPS_TOKEN } from "../config/contracts";
 
 const abi = UpsilonTokenABI.abi;
 
@@ -16,14 +16,17 @@ export function useUpsilonToken(tokenAddress = TOKEN_ADDRESS) {
     query: { enabled: !!address },
   });
 
-  const [name, symbol, decimals] =
+  const [name, onChainSymbol, decimals] =
     data?.map((r) => (r.status === "success" ? r.result : undefined)) ?? [];
+
+  // Canonical brand symbol from shared config (UPX); on-chain used as fallback.
+  const symbol = UPS_TOKEN.symbol || onChainSymbol;
 
   return {
     address,
-    name,
+    name: name ?? UPS_TOKEN.name,
     symbol,
-    decimals,
+    decimals: decimals ?? UPS_TOKEN.decimals,
     loaded: name != null && symbol != null,
     isLoading: isLoading || isFetching,
     isError,
