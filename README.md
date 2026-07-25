@@ -2,7 +2,7 @@
 
 On-chain governance for the **Upsilon (UPX)** token — snapshot voting, quorum checks, timelock, and executable proposals through a React dashboard.
 
-This DAO governs the pre-deployed CREATE2 **UPX** token (not deployed from this repo):
+This DAO governs the pre-deployed upsilon token : **UPX** 
 
 | | |
 |--|--|
