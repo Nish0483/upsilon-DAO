@@ -5,7 +5,7 @@
   "chainId": 11155111,
   "chainName": "Sepolia",
   "address": "0x57bfdA49355F95799399Deb4ff79aAB8d1971914",
-  "daoAddress": "0xDDd007A983B6e9ce308ECf4befBcA8273Fa680dF",
+  "daoAddress": "0x4f9963946ef94D13d8E9cB3dD5301f011b295218",
   "faucetUrl": "https://faucet.upsilon.net.in",
   "explorerUrl": "https://sepolia.etherscan.io/token/0x57bfdA49355F95799399Deb4ff79aAB8d1971914",
   "repo": "https://github.com/Nish0483/upsilon-token-UPX--ERC20-Create2",

@@ -8,7 +8,7 @@ import {
 import { ArrowRight, Ban, Check, ChevronDown, Loader2, Play, Timer } from "lucide-react";
 import UpsilonDAOABI from "../abis/UpsilonDAO.json";
 import UpsilonTokenABI from "../abis/UpsilonToken.json";
-import { TARGET_CHAIN_ID, TOKEN_ADDRESS, UPSILON_DAO_ADDRESS } from "../config/contracts";
+import { TARGET_CHAIN_ID, TOKEN_ADDRESS, DAO_ADDRESS } from "../config/contracts";
 import { useDaoParams } from "../context/DaoParamsContext";
 import { useModal } from "../context/ModalContext";
 import { useWriteBusy } from "../hooks/useWriteBusy";
@@ -31,7 +31,7 @@ export default function ProposalCard({ id, expanded, onToggle, onTx }) {
   const { data: blockNumber } = useBlockNumber({ chainId: TARGET_CHAIN_ID, watch: true });
 
   const { data: proposal, refetch } = useReadContract({
-    address: UPSILON_DAO_ADDRESS,
+    address: DAO_ADDRESS,
     abi: UpsilonDAOABI.abi,
     functionName: "getProposal",
     args: [BigInt(id)],
@@ -39,7 +39,7 @@ export default function ProposalCard({ id, expanded, onToggle, onTx }) {
   });
 
   const { data: actions } = useReadContract({
-    address: UPSILON_DAO_ADDRESS,
+    address: DAO_ADDRESS,
     abi: UpsilonDAOABI.abi,
     functionName: "getProposalActions",
     args: [BigInt(id)],
@@ -47,7 +47,7 @@ export default function ProposalCard({ id, expanded, onToggle, onTx }) {
   });
 
   const { data: hasVoted } = useReadContract({
-    address: UPSILON_DAO_ADDRESS,
+    address: DAO_ADDRESS,
     abi: UpsilonDAOABI.abi,
     functionName: "hasVoted",
     args: [BigInt(id), address],
@@ -100,7 +100,7 @@ export default function ProposalCard({ id, expanded, onToggle, onTx }) {
   const requiredEth = sumEthValues(values);
 
   const { data: treasury } = useBalance({
-    address: UPSILON_DAO_ADDRESS,
+    address: DAO_ADDRESS,
     chainId: TARGET_CHAIN_ID,
     query: { enabled: expanded && hasActions },
   });
@@ -262,7 +262,7 @@ function ExpandedDetails({
   const tx = (fn, args = [BigInt(id)]) => {
     if (busy) return;
     writeContract(
-      { address: UPSILON_DAO_ADDRESS, abi: UpsilonDAOABI.abi, functionName: fn, args },
+      { address: DAO_ADDRESS, abi: UpsilonDAOABI.abi, functionName: fn, args },
       {
         onSuccess: (hash) => {
           refetch();

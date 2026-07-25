@@ -9,7 +9,7 @@ import {UpsilonDAO} from "../src/UpsilonDAO.sol";
 /// Token: https://github.com/Nish0483/upsilon-token-UPX--ERC20-Create2
 /// Default Sepolia/CREATE2 address: 0x57bfdA49355F95799399Deb4ff79aAB8d1971914
 contract DeployDAO is Script {
-    uint256 constant PROPOSAL_THRESHOLD = 1_000 ether;
+    uint256 constant PROPOSAL_THRESHOLD = 10 ether;
     uint256 constant QUORUM_NUMERATOR = 4;
     address constant DEFAULT_UPX = 0x57bfdA49355F95799399Deb4ff79aAB8d1971914;
 

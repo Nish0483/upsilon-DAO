@@ -1,17 +1,24 @@
 # UpsilonDAO
 
-On-chain governance for the **Upsilon (UPS)** token — snapshot voting, quorum checks, timelock, and executable proposals through a React dashboard.
+On-chain governance for the **Upsilon (UPX)** token — snapshot voting, quorum checks, timelock, and executable proposals through a React dashboard.
+
+This DAO governs the pre-deployed CREATE2 **UPX** token (not deployed from this repo):
+
+| | |
+|--|--|
+| Token (Sepolia) | `0x57bfdA49355F95799399Deb4ff79aAB8d1971914` · [Etherscan](https://sepolia.etherscan.io/token/0x57bfdA49355F95799399Deb4ff79aAB8d1971914) |
+| Token repo | [upsilon-token-UPX--ERC20-Create2](https://github.com/Nish0483/upsilon-token-UPX--ERC20-Create2) |
 
 ## Architecture
 
 ```
-UpsilonToken (ERC20Votes)  →  voting power with checkpoints
-UpsilonDAO                 →  proposals, voting, queue, execute
+UPX (ERC20Votes)  →  voting power with checkpoints
+UpsilonDAO        →  proposals, voting, queue, execute
 ```
 
 ### Governance flow
 
-1. **Delegate** — UPS holders call `delegate()` to activate voting power
+1. **Delegate** — UPX holders call `delegate()` to activate voting power
 2. **Propose** — accounts with ≥ `proposalThreshold` votes submit proposals
 3. **Vote** — weight is snapshotted at `voteStart`; voting opens strictly after that block
 4. **Queue** — successful proposals enter a timelock
@@ -21,14 +28,14 @@ UpsilonDAO                 →  proposals, voting, queue, execute
 
 | Parameter | Value |
 |-----------|-------|
-| Token | `Upsilon` / `UPS`, 1M max supply |
-| `proposalThreshold` | 1,000 UPS |
+| Token | `Upsilon` / `UPX`, 1M max supply |
+| `proposalThreshold` | 10 UPX |
 | `quorumNumerator` | 4 (4% of supply at snapshot) |
 
 
 ### Security
 
-- Fixed max UPS supply; owner-only emergency mint capped at `MAX_SUPPLY`
+- Fixed max UPX supply; owner-only emergency mint capped at `MAX_SUPPLY`
 - Proposal threshold reduces spam
 - Percentage-based quorum at vote snapshot
 - Timelock before execution
@@ -79,10 +86,8 @@ Copy the logged `UpsilonToken` and `UpsilonDAO` addresses into `frontend/.env`:
 ```env
 VITE_CHAIN_ID=31337
 VITE_TOKEN_ADDRESS=0x...
-VITE_UPSILON_DAO_ADDRESS=0x...
+VITE_DAO_ADDRESS=0x...
 ```
-
-`VITE_DAO_ADDRESS` is also accepted as a legacy alias.
 
 ### Sepolia
 
@@ -108,7 +113,7 @@ Point the frontend at Sepolia:
 ```env
 VITE_CHAIN_ID=11155111
 VITE_TOKEN_ADDRESS=0x...
-VITE_UPSILON_DAO_ADDRESS=0x...
+VITE_DAO_ADDRESS=0x...
 ```
 
 ## Frontend
@@ -133,7 +138,7 @@ The app reads governance parameters and proposal state from the chain pinned by 
 ## Try it out
 
 1. Connect wallet
-2. **Activate voting power** (self-delegate UPS)
+2. **Activate voting power** (self-delegate UPX)
 3. Create a signaling or ETH transfer proposal
 4. Vote after the voting delay elapses
 5. After voting ends, **Queue** then **Execute**
@@ -141,21 +146,6 @@ The app reads governance parameters and proposal state from the chain pinned by 
 For transfer proposals, fund the DAO treasury first:
 
 ```bash
-cast send <UPSILON_DAO_ADDRESS> --value 1ether \
+cast send <DAO_ADDRESS> --value 1ether \
   --rpc-url <RPC_URL> --private-key <KEY>
 ```
-
-## Production deployment notes
-
-Tune block timings for your target chain (~12s blocks on Ethereum mainnet):
-
-| Parameter | Suggested range |
-|-----------|-----------------|
-| `votingDelay` | ~1 day |
-| `votingPeriod` | ~1 week |
-| `timelockDelay` | 2–7 days |
-| `proposalThreshold` | 0.1–1% of supply |
-| `quorumNumerator` | 4–10% |
-
-Update `DeployUpsilon.s.sol` or add a dedicated script before mainnet deploy.
-

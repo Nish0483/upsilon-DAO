@@ -29,8 +29,5 @@ export function isTargetChain(chainId) {
   return chainId != null && Number(chainId) === TARGET_CHAIN_ID;
 }
 
-export const UPSILON_DAO_ADDRESS =
-  import.meta.env.VITE_UPSILON_DAO_ADDRESS ||
-  import.meta.env.VITE_UPSILON_ADDRESS ||
-  import.meta.env.VITE_DAO_ADDRESS ||
-  upsToken.daoAddress;
+export const DAO_ADDRESS =
+  import.meta.env.VITE_DAO_ADDRESS || upsToken.daoAddress;

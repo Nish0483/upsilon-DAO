@@ -8,7 +8,7 @@ import {UpsilonDAO} from "../src/UpsilonDAO.sol";
 /// @deprecated Prefer DeployDAO.s.sol — UPX is deployed externally via CREATE2.
 /// https://github.com/Nish0483/upsilon-token-UPX--ERC20-Create2
 contract DeployUpsilon is Script {
-    uint256 constant PROPOSAL_THRESHOLD = 1_000 ether;
+    uint256 constant PROPOSAL_THRESHOLD = 10 ether;
     uint256 constant QUORUM_NUMERATOR = 4;
     address constant DEFAULT_UPX = 0x57bfdA49355F95799399Deb4ff79aAB8d1971914;
 

@@ -1,9 +1,9 @@
 import { useReadContracts } from "wagmi";
 import UpsilonDAOABI from "../abis/UpsilonDAO.json";
-import { TARGET_CHAIN_ID, UPSILON_DAO_ADDRESS } from "../config/contracts";
+import { TARGET_CHAIN_ID, DAO_ADDRESS } from "../config/contracts";
 
 const abi = UpsilonDAOABI.abi;
-const address = UPSILON_DAO_ADDRESS;
+const address = DAO_ADDRESS;
 
 const PARAM_CALLS = [
   "votingDelay",

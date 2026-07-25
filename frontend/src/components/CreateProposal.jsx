@@ -4,7 +4,7 @@ import { useAccount, useBalance, useReadContract } from "wagmi";
 import { isAddress, parseEther } from "viem";
 import UpsilonDAOABI from "../abis/UpsilonDAO.json";
 import UpsilonTokenABI from "../abis/UpsilonToken.json";
-import { TARGET_CHAIN_ID, TOKEN_ADDRESS, UPSILON_DAO_ADDRESS, isTargetChain } from "../config/contracts";
+import { TARGET_CHAIN_ID, TOKEN_ADDRESS, DAO_ADDRESS, isTargetChain } from "../config/contracts";
 import { useDaoParams } from "../context/DaoParamsContext";
 import { useModal } from "../context/ModalContext";
 import { useWalletChainId } from "../hooks/useWalletChainId";
@@ -32,7 +32,7 @@ export default function CreateProposal({ onTx, disabled }) {
 
   const copyDaoAddress = async () => {
     try {
-      await navigator.clipboard.writeText(UPSILON_DAO_ADDRESS);
+      await navigator.clipboard.writeText(DAO_ADDRESS);
       setAddressCopied(true);
       setTimeout(() => setAddressCopied(false), 2000);
     } catch {
@@ -65,7 +65,7 @@ export default function CreateProposal({ onTx, disabled }) {
   const threshold = dao.proposalThreshold ?? 0n;
 
   const { data: treasury } = useBalance({
-    address: UPSILON_DAO_ADDRESS,
+    address: DAO_ADDRESS,
     chainId: TARGET_CHAIN_ID,
     query: { enabled: type === "transfer" },
   });
@@ -119,7 +119,7 @@ export default function CreateProposal({ onTx, disabled }) {
       const { targets, values, calldatas } = buildActions();
       writeContract(
         {
-          address: UPSILON_DAO_ADDRESS,
+          address: DAO_ADDRESS,
           abi: UpsilonDAOABI.abi,
           functionName: "createProposal",
           args: [description.trim(), targets, values, calldatas],

@@ -3,7 +3,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useReadContract, useWaitForTransactionReceipt } from "wagmi";
 import { Vote, Layers, Lock, Coins, Scale, Percent } from "lucide-react";
 import UpsilonDAOABI from "./abis/UpsilonDAO.json";
-import { TARGET_CHAIN_ID, UPSILON_DAO_ADDRESS } from "./config/contracts";
+import { TARGET_CHAIN_ID, DAO_ADDRESS } from "./config/contracts";
 import { useDaoParams } from "./context/DaoParamsContext";
 import Header from "./components/Header";
 import UpsilonLogo from "./components/UpsilonLogo";
@@ -20,7 +20,7 @@ export default function App() {
   const [txSuccess, setTxSuccess] = useState(false);
 
   const { data: proposalCount } = useReadContract({
-    address: UPSILON_DAO_ADDRESS,
+    address: DAO_ADDRESS,
     abi: UpsilonDAOABI.abi,
     functionName: "proposalCount",
     chainId: TARGET_CHAIN_ID,

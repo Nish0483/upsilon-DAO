@@ -14,7 +14,7 @@ contract UpsilonTest is Test {
     address bob = address(0xB0B);
     address recipient = address(0xBEEF);
 
-    uint256 constant THRESHOLD = 1_000 ether;
+    uint256 constant THRESHOLD = 10 ether;
     uint256 constant DISTRIBUTION = 50_000 ether;
 
     function setUp() public {
